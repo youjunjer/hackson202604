@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>南投山區土石流風險地圖</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="hero">
+        <p class="eyebrow">官方資料整合原型</p>
+        <h1>南投山區土石流風險地圖</h1>
+        <p class="hero-copy">
+          用雨量、坡地、災害點代理資料與即時天氣，快速查看南投各鄉鎮的土石流風險。
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <label class="scenario-label" for="scenarioSelect">資料模式</label>
+        <select id="scenarioSelect" class="scenario-select">
+          <option value="live">即時官方資料</option>
+          <option value="event-2006-0609">回推：2006/06/09 水里豪雨事件</option>
+          <option value="event-2017-0601">回推：2017/06/01 埔里豪雨事件</option>
+          <option value="event-2021-0605">回推：2021/06/05 仁愛豪雨事件</option>
+          <option value="event-2023-kanu">回推：2023/08 卡努颱風仁愛事件</option>
+        </select>
+        <button id="refreshButton" class="primary-button" type="button">重新整理資料</button>
+        <p id="statusText" class="status-text">正在讀取官方資料...</p>
+      </div>
+
+      <section class="scenario-card">
+        <h2>回推模式說明</h2>
+        <p id="scenarioDescription" class="scenario-description">
+          目前使用即時官方資料。切換到歷史事件後，網站會依官方災例與警戒基準，套用對應的豪雨情境回推哪些鄉鎮應該被判成高風險。
+        </p>
+        <a
+          id="scenarioSource"
+          class="scenario-link"
+          href="https://246.ardswc.gov.tw/v2/Bulletin/DisasterCase"
+          target="_blank"
+          rel="noreferrer"
+        >
+          查看歷史事件來源
+        </a>
+      </section>
+
+      <section class="summary-card">
+        <div class="summary-row">
+          <span>目前最高風險</span>
+          <strong id="topTown">載入中</strong>
+        </div>
+        <div class="summary-row">
+          <span>平均 24 小時雨量</span>
+          <strong id="avgRain">-- mm</strong>
+        </div>
+        <div class="summary-row">
+          <span>有警戒鄉鎮</span>
+          <strong id="alertCount">0</strong>
+        </div>
+      </section>
+
+      <section class="legend-card">
+        <h2>風險等級</h2>
+        <div class="legend-list">
+          <div><span class="legend-dot legend-high"></span>高風險</div>
+          <div><span class="legend-dot legend-medium"></span>中風險</div>
+          <div><span class="legend-dot legend-low"></span>低風險</div>
+        </div>
+        <p class="legend-note">
+          分數依示範公式計算，不等同政府正式警戒。
+        </p>
+      </section>
+
+      <section class="sources-card">
+        <h2>資料來源</h2>
+        <ul class="source-list">
+          <li><a href="https://data.gov.tw/dataset/9177" target="_blank" rel="noreferrer">中央氣象署雨量觀測站</a></li>
+          <li><a href="https://data.gov.tw/dataset/169807" target="_blank" rel="noreferrer">20 公尺 DTM 坡地資料來源</a></li>
+          <li><a href="https://data.gov.tw/dataset/7279" target="_blank" rel="noreferrer">農業部土石流潛勢溪流</a></li>
+          <li><a href="https://data.gov.tw/dataset/9273" target="_blank" rel="noreferrer">南投縣鄉鎮天氣預報</a></li>
+          <li><a href="https://data.gov.tw/dataset/148402" target="_blank" rel="noreferrer">土石流及大規模崩塌警戒資料</a></li>
+        </ul>
+        <p class="source-note">
+          坡地分數為依 DTM 來源整理的示範基準值；災害點以公開土石流潛勢溪流筆數作為代理。歷史模式為事件回推，不是官方逐點重建資料。
+        </p>
+      </section>
+    </aside>
+
+    <main class="main-panel">
+      <section class="map-card">
+        <div id="map"></div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-header">
+          <h2>鄉鎮風險清單</h2>
+          <p>點擊卡片可同步定位地圖</p>
+        </div>
+        <div id="townList" class="town-list"></div>
+      </section>
+
+      <section class="validation-card">
+        <div class="table-header">
+          <h2>歷史驗證結果</h2>
+          <p id="validationHint">即時模式下不顯示歷史比對</p>
+        </div>
+        <div id="validationPanel" class="validation-panel">
+          <p class="validation-empty">切換到歷史事件後，這裡會顯示模型與實際災區的對照結果。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="./app.js"></script>
+</body>
+</html>
